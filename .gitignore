@@ -1,0 +1,9 @@
+schluessel/
+out/
+nodetool/
+apk/bau/
+apk/assets/
+__pycache__/
+shots/
+*.jks
+passwort.txt
