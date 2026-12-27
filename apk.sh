@@ -4,6 +4,7 @@ set -e; cd "$(dirname "$0")"; SDK="${ANDROID_SDK_ROOT:?Bitte ANDROID_SDK_ROOT se
 python3 build.py >/dev/null; rm -rf apk/bau; mkdir -p apk/bau/kl apk/assets/musik schluessel
 cp out/index.html apk/assets/
 cp spiel/musik/* apk/assets/musik/; cp LIZENZEN.txt apk/assets/
+rm -rf apk/assets/sprueche; [ -d spiel/sprueche ] && cp -r spiel/sprueche apk/assets/ || true
 [ -f schluessel/cansblockwelt.jks ] || { P=$(python3 -c "import secrets;print(secrets.token_urlsafe(15))"); echo -n "$P" > schluessel/passwort.txt; keytool -genkeypair -keystore schluessel/cansblockwelt.jks -storepass "$P" -keypass "$P" -alias can -keyalg RSA -keysize 3072 -validity 12000 -dname "CN=Cans Block-Welt" 2>/dev/null; }
 $BT/aapt2 compile --dir apk/res -o apk/bau/res.zip
 DBG=""; [ "$1" = test ] && DBG="--debug-mode"

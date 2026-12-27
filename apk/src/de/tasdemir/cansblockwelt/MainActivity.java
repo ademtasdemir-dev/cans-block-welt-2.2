@@ -31,6 +31,8 @@ public class MainActivity extends Activity {
   private WebView web;
   private volatile String exportText;
   private ValueCallback<Uri[]> dateiWahl;
+  private android.speech.tts.TextToSpeech stimme;
+  private volatile boolean stimmeDa;
 
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b);
@@ -40,6 +42,9 @@ public class MainActivity extends Activity {
       p.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
       getWindow().setAttributes(p);
     }
+    stimme = new android.speech.tts.TextToSpeech(this, new android.speech.tts.TextToSpeech.OnInitListener() {
+      @Override public void onInit(int status) { if (status == android.speech.tts.TextToSpeech.SUCCESS) stimmeDa = stimme.setLanguage(java.util.Locale.GERMANY) >= 0; }
+    });
     starten();
   }
 
@@ -94,7 +99,7 @@ public class MainActivity extends Activity {
   @Override protected void onStop() { if (web != null) web.onPause(); super.onStop(); }
   @Override protected void onStart() { super.onStart(); if (web != null) web.onResume(); }
   @Override protected void onResume() { super.onResume(); vollbild(); js("window.appPause&&appPause(false)"); }
-  @Override protected void onDestroy() { if (web != null) { web.destroy(); web = null; } super.onDestroy(); }
+  @Override protected void onDestroy() { if (web != null) { web.destroy(); web = null; } if (stimme != null) { stimme.shutdown(); stimme = null; } super.onDestroy(); }
 
   // Zurueck-Taste: erst Fenster schliessen, dann Menue, im Startbild App verlassen
   @SuppressWarnings("deprecation")
@@ -125,6 +130,7 @@ public class MainActivity extends Activity {
       try (FileOutputStream o = new FileOutputStream(t)) { o.write(v.getBytes(StandardCharsets.UTF_8)); o.getFD().sync(); } catch (Exception e) { return false; }
       return t.renameTo(f);
     }
+    @JavascriptInterface public void sprechen(String text) { if (stimme != null && stimmeDa) stimme.speak(text, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "can"); }
     @JavascriptInterface public void beenden() { runOnUiThread(new Runnable() { @Override public void run() { finishAndRemoveTask(); } }); }
     @JavascriptInterface public void export(String text) {
       exportText = text;

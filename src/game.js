@@ -792,6 +792,72 @@ const Admin = {
   }
 };
 
+/* ===== Spielzeit: 1,5 Stunden am Tag, mit Abschiedsgruss ===== */
+const SPRUCH_WARNUNG = [
+  'Hey Can, mein Lieber! In fünf Minuten ist unsere Zeit für heute vorbei. Bau in Ruhe noch fertig.',
+  'Can, psst! Noch fünf Minuten. Such dir schon mal ein schönes Plätzchen zum Aufhören.',
+  'Na, Baumeister? Fünf Minuten haben wir noch. Was wird dein letztes Werk heute?',
+  'Can, es war so schön mit dir! Noch fünf Minuten, dann mache ich ein Nickerchen.',
+  'Achtung, Chef Can: noch fünf Minuten! Bring deine Tiere gut nach Hause.',
+  'Hey Can, die Sonne geht bald unter. Noch fünf Minuten, dann ist Feierabend.',
+  'Can, mein Freund, nur noch fünf Minuten. Setz noch einen letzten Turm obendrauf!'
+];
+const SPRUCH_ENDE = [
+  'Heute hast du super gespielt, Can! Ich pass auf deine Welt auf. Bis morgen!',
+  'Das war ein toller Tag mit dir, Can. Morgen bauen wir weiter, versprochen.',
+  'Can, du bist ein richtig guter Baumeister! Jetzt ruhen wir uns aus. Bis morgen!',
+  'Schön war es! Deine Häuser warten auf dich. Wir sehen uns morgen wieder, Can.',
+  'Stark gemacht, Can! Sogar die Kühe winken dir. Bis morgen, mein Lieber!',
+  'Für heute ist Schluss, Can. Ich freu mich schon, wenn du morgen wiederkommst.',
+  'Du warst heute spitze, Can! Gib zu Hause jemandem einen dicken Drücker. Bis morgen!'
+];
+const Spielzeit = {
+  LIMIT: 90 * 60, WARNUNG: 5 * 60, KEY: 'cansblockwelt.zeit', z: { tag: '', s: 0, extra: 0, pin: '', gewarnt: false }, gesperrt: false, weg: false, last: 0, uhr: 0, eingabe: '',
+  heute() { const d = new Date(), p = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; },
+  rest() { return this.LIMIT + this.z.extra - this.z.s; },
+  spruch(liste, art) { const i = Math.floor(Date.parse(this.z.tag) / 864e5) % liste.length; const a = new Audio(`sprueche/${art}-${i + 1}.mp3`), p = a.play(), vorlesen = () => { if (window.CanApp && CanApp.sprechen) CanApp.sprechen(liste[i]); };
+    // eigene Aufnahme, falls vorhanden, sonst liest die Stimme des Geraets vor
+    if (p && p.catch) p.catch(vorlesen); else vorlesen(); return liste[i]; },
+  merken() { Speicher.schreiben(this.KEY, JSON.stringify(this.z)); },
+  init() {
+    try { Object.assign(this.z, JSON.parse(Speicher.lesen(this.KEY) || '{}')); } catch (e) { /* neu anfangen */ }
+    this.last = performance.now(); $('sz-ok').onclick = () => $('sz-warnung').classList.add('weg');
+    $('sz-zu').onclick = () => { $('sz-eltern').classList.add('weg'); }; $('sz-eltern-knopf').onclick = () => this.eltern(); $('o-zeit').onclick = () => this.eltern();
+    if (window.CanApp && CanApp.beenden) { $('sz-ende').classList.remove('weg'); $('sz-ende').onclick = () => { this.merken(); Speicher.sichern(); CanApp.beenden(); }; }
+    const t = $('sz-tasten'); for (const n of ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0']) { const b = el('button', 'stein hell', n); b.onclick = () => this.ziffer(n); t.appendChild(b); }
+    this.pruefen(); setInterval(() => this.takt(), 1000);
+  },
+  takt() {
+    const j = performance.now(), dt = Math.min(2, (j - this.last) / 1000); this.last = j;
+    if (document.hidden || this.weg) return;
+    if (!this.gesperrt) this.z.s += dt; this.pruefen(); if (++this.uhr % 5 === 0) this.merken();
+  },
+  pruefen() {
+    // Nur ein spaeterer Tag setzt zurueck: Datum zurueckdrehen bringt nichts
+    const t = this.heute(); if (t > this.z.tag) { Object.assign(this.z, { tag: t, s: 0, extra: 0, gewarnt: false }); this.merken(); }
+    const r = this.rest();
+    if (r <= 0 && !this.gesperrt) this.sperren();
+    else if (r > 0 && this.gesperrt) { this.gesperrt = false; $('sz-schluss').classList.add('weg'); }
+    else if (r > 0 && r <= this.WARNUNG && !this.z.gewarnt && Game.zustand === 'spiel') { this.z.gewarnt = true; this.merken(); $('sz-warntext').textContent = this.spruch(SPRUCH_WARNUNG, 'warnung'); $('sz-warnung').classList.remove('weg'); $('sz-ok').classList.toggle('weg', !!document.pointerLockElement); setTimeout(() => $('sz-warnung').classList.add('weg'), 20000); }
+  },
+  sperren() {
+    this.gesperrt = true; Input.leer(); if (document.exitPointerLock) document.exitPointerLock(); if (Musik.an) Musik.pause(); if (Game.bereit) Speicher.sichern(); this.merken();
+    $('sz-warnung').classList.add('weg'); $('sz-endtext').textContent = this.spruch(SPRUCH_ENDE, 'ende'); $('sz-schluss').classList.remove('weg');
+  },
+  eltern() {
+    if (this.gesperrt && !this.z.pin) { $('sz-endtext').textContent = 'Heute geht nichts mehr. Morgen wieder!'; return; }
+    this.eingabe = ''; $('sz-eltern').classList.remove('weg'); this.malen(this.z.pin ? `Heute noch ${Math.max(0, Math.ceil(this.rest() / 60))} Minuten. PIN eingeben für 30 Minuten mehr.` : 'Eltern: Jetzt eine PIN mit 4 Ziffern festlegen.');
+  },
+  ziffer(n) {
+    if (this.eingabe.length >= 4) return; this.eingabe += n; this.malen();
+    if (this.eingabe.length < 4) return; const p = this.eingabe; this.eingabe = '';
+    if (!this.z.pin) { this.z.pin = p; this.merken(); this.malen('PIN gespeichert. Gut merken!'); }
+    else if (p === this.z.pin) { this.z.extra = Math.max(this.z.extra, this.z.s - this.LIMIT) + 1800; this.z.gewarnt = false; this.merken(); $('sz-eltern').classList.add('weg'); this.pruefen(); Hud.meldung('30 Minuten mehr.'); }
+    else this.malen('Falsche PIN.');
+  },
+  malen(text) { if (text) $('sz-text').textContent = text; $('sz-punkte').textContent = '●'.repeat(this.eingabe.length) + '○'.repeat(4 - this.eingabe.length); }
+};
+
 /* ===== Menue ===== */
 const Menue = {
   sicher: -1e9,
@@ -874,7 +940,7 @@ const Game = {
     this.groesse(); addEventListener('resize', () => this.groesse());
     c.addEventListener('webglcontextlost', (e) => { e.preventDefault(); Speicher.sichern(); $('fehler').classList.remove('weg'); $('fehler-text').textContent = 'Die Grafik hat eine Pause gemacht. Dein Spielstand ist sicher.'; });
     for (const n of Blocks.textureNames) Atlas.register(n); Atlas.build(); Blocks.resolveTiles(Atlas); Mesher.init(); ChunkManager.init(this.scene); Particles.init(this.scene); Sky.init(this.scene); Weather.init(this.scene); Mobs.init(this.scene); Interaction.init(this.scene); Hand.init(this.camera, this.scene);
-    Speicher.einstellungen(); Hud.init(); Ui.init(); Tresor.init(); Menue.init(); Admin.init(); Input.init(); Musik.init();
+    Speicher.einstellungen(); Hud.init(); Ui.init(); Tresor.init(); Menue.init(); Admin.init(); Input.init(); Musik.init(); Spielzeit.init();
     $('btn-los').onclick = () => this.los();
     const bild = new Image(); bild.src = $('bild-familie').src; await Promise.all([bild.decode().then(() => { Schilder.bild = bild; }).catch(() => {}), document.fonts ? Promise.race([Promise.all([document.fonts.load('40px "Lilita One"'), document.fonts.load('700 40px "Baloo 2 Variable"', 'ÄÖÜß')]), new Promise(r => setTimeout(r, 2500))]).catch(() => {}) : 0]);
     addEventListener('pagehide', () => Speicher.sichern()); document.addEventListener('visibilitychange', () => { if (document.hidden) { Speicher.sichern(); Input.leer(); } if (App || Input.touch) Musik.hintergrund(document.hidden); });
@@ -905,7 +971,7 @@ const Game = {
     requestAnimationFrame((n) => this.schleife(n)); const roh = t - this.last, dt = clamp(roh / 1000, 0, 0.05); this.last = t;
     if (this.zustand === 'laden') {
       if (ChunkManager.laden(24)) { for (const c of world.chunks.values()) c.dirty = false; this.bereit = true; if (this.direkt) { this.titel(); this.los(); Hud.meldung('Eine frische Insel. Viel Spaß beim Bauen!'); Speicher.sichern(); } else this.titel(); } $('ladebalken').style.width = (ChunkManager.fertig * 100) + '%';
-    } else if (this.spielt()) {
+    } else if (this.spielt() && !Spielzeit.gesperrt) {
       Player.update(dt); this.tick += dt; let n = 0; while (this.tick >= TICK_DT && n++ < 3) { this.tick -= TICK_DT; Scheduler.run((x, y, z, a) => Natur.lauf(x, y, z, a)); Mobs.tick(); Monster.tick(); }
       if (!player.schlaeft) Interaction.update(dt); Kraft.update(dt); Mobs.update(dt); Monster.update(dt); Schuss.update(dt); Begleiter.update(dt); Leben.update(dt); Admin.update(dt); Rumms.update(dt); Weather.update(dt); Particles.update(dt); ChunkManager.update(player.x, player.z, 5);
       const j = performance.now(); if ((Speicher.offen && j - Speicher.letzter > 2500) || j - Speicher.letzter > 15000) Speicher.sichern(); this.leistung(roh);
@@ -925,5 +991,5 @@ const Game = {
 addEventListener('load', () => { Game.init().catch((e) => { console.error(e); $('fehler').classList.remove('weg'); $('fehler-text').textContent = /WebGL/i.test(e.message || '') ? 'Dieser Browser zeigt keine 3D-Grafik (WebGL). Nimm Chrome, Edge, Firefox oder Safari.' : 'Beim Start ist etwas schiefgegangen: ' + e.message; }); });
 
 // Zurueck-Taste am Handy: Fenster zu, sonst Menue. Im Startbild 'ende' = App schliessen
-window.zurueck = () => { if (!$('musik').classList.contains('weg')) { $('musik').classList.add('weg'); return 'ok'; } if (Ui.offen) { Ui.zu(); return 'ok'; } if (Game.zustand === 'spiel') { Ui.auf('menu'); return 'ok'; } return 'ende'; };
-window.appPause = (weg) => { if (weg) { Speicher.sichern(); Input.leer(); } Musik.hintergrund(weg); };
+window.zurueck = () => { if (Spielzeit.gesperrt) return 'ende'; if (!$('musik').classList.contains('weg')) { $('musik').classList.add('weg'); return 'ok'; } if (Ui.offen) { Ui.zu(); return 'ok'; } if (Game.zustand === 'spiel') { Ui.auf('menu'); return 'ok'; } return 'ende'; };
+window.appPause = (weg) => { Spielzeit.weg = weg; if (weg) { Speicher.sichern(); Input.leer(); } Musik.hintergrund(weg); };

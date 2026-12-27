@@ -9,7 +9,7 @@ Alles aus Classic, dazu eine Werkbank mit 121 Angeboten (Waffen, Rüstung, Werkz
 
 ## Spielen
 
-- **Android:** [Cans_Block_Welt_2.1.apk](Cans_Block_Welt_2.1.apk) herunterladen und installieren (ab Android 8).
+- **Android:** [Cans_Block_Welt_2.2.apk](Cans_Block_Welt_2.2.apk) herunterladen und installieren (ab Android 8).
 - **PC:** Repo als ZIP laden, entpacken, `spiel/index.html` öffnen.
 
 Umfang: 121 Angebote an der Werkbank, abschaltbare Monster, Admin im Menü bei „Spielstand“.
@@ -31,3 +31,7 @@ Der Signaturschlüssel liegt absichtlich nicht im Repo. Ohne ihn wird ein neuer 
 ## Lizenzen
 
 Technische Basis ist Voxelcraft (BridgeMind, MIT), dazu three.js (MIT) und freie Schriften. Alle Texte stehen in [LIZENZEN.txt](LIZENZEN.txt).
+
+## Spielzeit (ab 2.2)
+
+1,5 Stunden am Tag, fuenf Minuten vorher eine Warnung, danach Schluss bis morgen. Eltern-PIN: Menue > Spielzeit (Eltern), gleich nach der Installation festlegen.
