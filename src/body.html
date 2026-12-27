@@ -30,7 +30,7 @@
   <div class="oben" id="ol">
     <button id="muenzen" aria-label="Can-Coins"><svg class="ic"><use href="#i-coin"/></svg><span id="coins">0</span><small id="admin-an" class="weg">Admin</small></button>
     <button class="taste-h tresor" id="btn-tresor"><svg class="ic"><use href="#i-tresor"/></svg>Tresor</button>
-    <button class="taste-h laden" id="btn-laden"><svg class="ic"><use href="#i-laden"/></svg>Laden</button>
+    <button class="taste-h laden" id="btn-laden"><svg class="ic"><use href="#i-laden"/></svg>Markt</button>
     <button class="taste-h werk" id="btn-werk"><svg class="ic"><use href="#i-werk"/></svg>Werkbank</button>
   </div>
   <div class="oben" id="or">
@@ -64,6 +64,7 @@
   <div class="mitte">
     <h1 aria-label="Cans Block-Welt"><div class="wort" aria-hidden="true"><span class="r">C</span><span class="g">A</span><span class="b">N</span><span class="n">S</span></div><div class="wort klein" aria-hidden="true"><span class="b">B</span><span class="r">L</span><span class="g">O</span><span class="n">C</span><span class="b">K</span><span class="strich">-</span><span class="g">W</span><span class="n">E</span><span class="r">L</span><span class="b">T</span></div></h1>
     <button class="stein gruen" id="btn-los">Losspielen</button><span id="titel-coins" class="weg"><svg class="ic"><use href="#i-coin"/></svg><span class="coins-hier">0</span></span>
+    <button class="stein hell ende weg" id="btn-ende">Spiel beenden</button>
     <p>Bau, was du willst. Mit Kopfrechnen knackst du den Tresor und holst dir Diamant-Blöcke, Super-Sprung und Flug-Modus.</p>
   </div>
 </div>
@@ -77,8 +78,8 @@
   <div id="t-ende" class="t-mitte weg"><h3>Tresor geknackt!</h3><div class="summe"><svg class="ic"><use href="#i-coin"/></svg><span id="t-summe">0</span></div><p><span id="t-anz"></span></p><div class="zeile" style="margin:0"><span id="t-neu" class="weg">Neuer Rekord!</span><span id="t-kapneu" class="weg"></span></div><div class="kapitel" id="t-kapitel2"></div><div id="t-uebenbox"><p>Diese kommen bald noch mal dran:</p><div id="t-ueben"></div></div><div class="zeile"><button class="stein gelb" id="t-noch">Noch eine Runde</button><button class="stein rot" id="t-laden">Zum Laden</button><button class="stein holz" data-auf="werkbank">Zur Werkbank</button><button class="stein gruen" data-zu>Weiterbauen</button></div></div>
 </section></div>
 
-<div class="fenster weg" id="f-laden"><section class="karte"><div class="kopf"><h2>Leylas Laden</h2><span class="geld"><svg class="ic"><use href="#i-coin"/></svg><span class="coins-hier">0</span></span><button class="x" data-zu aria-label="Schließen"><svg class="ic"><use href="#i-x"/></svg></button></div>
-  <div class="l-innen"><div class="l-leyla"><div id="l-spruch"></div><img alt="Leyla" src="@@LEYLA@@"></div><div class="rollt"><div class="waren" id="l-waren"></div><div class="zeile" style="margin-top:18px"><button class="stein gelb" data-auf="tresor">Mehr Coins im Tresor holen</button></div></div></div></section></div>
+<div class="fenster weg" id="f-laden"><section class="karte"><div class="kopf"><h2>Marktplatz</h2><span class="geld"><svg class="ic"><use href="#i-coin"/></svg><span class="coins-hier">0</span></span><button class="x" data-zu aria-label="Schließen"><svg class="ic"><use href="#i-x"/></svg></button></div>
+  <div class="l-innen"><div class="l-leyla"><div id="l-spruch"></div><img alt="Leyla" src="@@LEYLA@@"></div><div class="rollt"><h3>Addons: deine Begleiter</h3><div class="waren" id="l-addons"></div><h3>Angebote</h3><div class="waren" id="l-waren"></div><div class="zeile" style="margin-top:18px"><button class="stein gelb" data-auf="tresor">Mehr Coins im Tresor holen</button></div></div></div></section></div>
 
 <div class="fenster weg" id="f-rucksack"><section class="karte"><div class="kopf"><h2>Rucksack</h2><button class="x" data-zu aria-label="Schließen"><svg class="ic"><use href="#i-x"/></svg></button></div>
   <div id="r-reiter" class="reiter"></div><div class="rollt"><p id="r-text"></p><div class="r-innen"><canvas id="r-figur" class="weg" width="24" height="36" role="img" aria-label="Can mit Rüstung"></canvas><div class="kacheln" id="r-inhalt"></div></div></div>
@@ -93,7 +94,7 @@
   <div id="a-offen" class="weg"><div class="m-knoepfe" id="a-schalter"></div><button class="stein rot" id="a-aus">Admin beenden</button></div></div></section></div>
 
 <div class="fenster weg" id="f-menu"><section class="karte"><div class="kopf"><h2>Pause</h2><button class="x" data-zu aria-label="Schließen"><svg class="ic"><use href="#i-x"/></svg></button></div>
-  <div class="rollt"><div class="m-knoepfe"><button class="stein gruen gross" data-zu>Weiterbauen</button><button class="stein hell" id="o-ton"></button><button class="stein hell" id="o-nacht"></button><button class="stein hell" id="o-wetter"></button><button class="stein hell" id="o-monster"></button><button class="stein hell" data-auf="werkbank">Werkbank</button><button class="stein" id="o-heim">Zur Hütte zurück</button><button class="stein" id="o-titel">Zum Startbild</button></div>
+  <div class="rollt"><div class="m-knoepfe"><button class="stein gruen gross" data-zu>Weiterbauen</button><button class="stein hell ende weg" id="o-ende">Spiel beenden</button><button class="stein hell" id="o-ton"></button><button class="stein hell" id="o-nacht"></button><button class="stein hell" id="o-wetter"></button><button class="stein hell" id="o-monster"></button><button class="stein hell" id="o-grusel"></button><button class="stein hell" data-auf="werkbank">Werkbank</button><button class="stein" id="o-heim">Zur Hütte zurück</button><button class="stein" id="o-titel">Zum Startbild</button></div>
   <h3>Steuerung</h3>
   <div class="nur-pc"><div class="hilfe"><b>W A S D</b><span>laufen</span><b>Maus</b><span>umschauen</span><b>Linke Taste</b><span>abbauen, zuschlagen, schießen</span><b>Rechte Taste</b><span>setzen, öffnen, reiten, füttern</span><b>Leertaste</b><span>springen, beim Fliegen hoch</span><b>Umschalt</b><span>beim Fliegen runter, vom Tier absteigen</span><b>1 bis 9</b><span>Block wählen, geht auch mit dem Mausrad</span><b>E · T · L · B · M</b><span>Rucksack, Tresor, Laden, Werkbank, Musik</span><b>R · G · F</b><span>Speed-Trank, Sprung-Stiefel, Flug-Modus</span></div></div>
   <div class="nur-touch"><div class="hilfe"><b>Links unten</b><span>Finger auflegen und schieben: laufen</span><b>Überall sonst</b><span>wischen: umschauen</span><b>Rote Taste</b><span>abbauen, zuschlagen, schießen</span><b>Blaue Taste</b><span>setzen, öffnen, reiten, füttern</span><b>Lila Taste</b><span>beim Fliegen runter, vom Tier absteigen</span><b>Grüne Taste</b><span>springen, beim Fliegen hoch</span></div></div>

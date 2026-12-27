@@ -1,4 +1,4 @@
-# Cans Block-Welt Abenteuer
+﻿# Cans Block-Welt Abenteuer
 
 Version 2.0. 3D-Blockwelt mit Kopfrechnen, komplett offline auf PC, Tablet und Handy.
 
@@ -9,7 +9,7 @@ Alles aus Classic, dazu eine Werkbank mit 121 Angeboten (Waffen, Rüstung, Werkz
 
 ## Spielen
 
-- **Android:** [Cans_Block_Welt_2.0.apk](Cans_Block_Welt_2.0.apk) herunterladen und installieren (ab Android 8).
+- **Android:** [Cans_Block_Welt_2.1.apk](Cans_Block_Welt_2.1.apk) herunterladen und installieren (ab Android 8).
 - **PC:** Repo als ZIP laden, entpacken, `spiel/index.html` öffnen.
 
 Umfang: 121 Angebote an der Werkbank, abschaltbare Monster, Admin im Menü bei „Spielstand“.

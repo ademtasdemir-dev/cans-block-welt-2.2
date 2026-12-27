@@ -125,6 +125,7 @@ public class MainActivity extends Activity {
       try (FileOutputStream o = new FileOutputStream(t)) { o.write(v.getBytes(StandardCharsets.UTF_8)); o.getFD().sync(); } catch (Exception e) { return false; }
       return t.renameTo(f);
     }
+    @JavascriptInterface public void beenden() { runOnUiThread(new Runnable() { @Override public void run() { finishAndRemoveTask(); } }); }
     @JavascriptInterface public void export(String text) {
       exportText = text;
       runOnUiThread(new Runnable() { @Override public void run() {

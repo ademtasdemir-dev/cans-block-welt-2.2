@@ -9,9 +9,9 @@ const icon = (n) => `<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></s
 
 /* ===== Spielstand ===== */
 const START_LEISTE = ['grass_block', 'dirt', 'stone', 'oak_planks', 'oak_log', 'cobblestone', 'oak_door', 'ladder', 'sand'];
-const neuerStand = () => ({ coins: 0, lager: {}, kraft: { speed: 0, sprung: 0, flug: 0 }, aktiv: { speed: 0, sprung: 0, flug: 0 }, leiste: START_LEISTE.slice(), platz: 0, rekord: 0, geloest: 0, fehler: {}, gestartet: false, schaetze: 0, herz: 20, ruestung: { kopf: null, brust: null, beine: null, fuesse: null, schild: null }, bett: null, besiegt: 0 });
+const neuerStand = () => ({ coins: 0, lager: {}, kraft: { speed: 0, sprung: 0, flug: 0 }, aktiv: { speed: 0, sprung: 0, flug: 0 }, leiste: START_LEISTE.slice(), platz: 0, rekord: 0, geloest: 0, fehler: {}, gestartet: false, schaetze: 0, herz: 20, ruestung: { kopf: null, brust: null, beine: null, fuesse: null, schild: null }, bett: null, besiegt: 0, addons: {}, begleiter: null });
 let S = neuerStand();
-const E = { ton: true, nacht: true, lied: 0, laut: 0.6, wetter: 'sonne', monster: true };
+const E = { ton: true, nacht: true, lied: 0, laut: 0.6, wetter: 'sonne', monster: true, grusel: true };
 
 const Speicher = {
   geht: true, original: new Map(), letzter: 0, offen: false, warnung: false,
@@ -444,7 +444,7 @@ const Interaction = {
     if (n === 'schere') { if (isLeaves(def.id) || def.model === 'cross') this.abbauen(t.x, t.y, t.z); else Hud.meldung('Die Schere ist für Schafe.', 1800); return; }
     if (n === 'eimer') { if (def.liquid) { let q = t; if (world.getMeta(t.x, t.y, t.z) !== 0) q = null; const k = def.id === B.water ? 'wassereimer' : 'lavaeimer'; if (q) { world.setBlock(t.x, t.y, t.z, AIR); S.lager[k] = (S.lager[k] || 0) + 1; Hud.einsortieren(k); Hud.leiste(); Hud.meldung(ding(k).displayName + ' voll!', 1600); Ton.zisch(); } else Hud.meldung('Schöpf dort, wo es ruhig ist.', 1800); } else Hud.meldung('Mit dem Eimer kannst du Wasser schöpfen.', 1800); return; }
     if (n === 'weizen') { Hud.meldung('Halte den Weizen einem Tier hin.', 1800); return; }
-    const [x, y, z] = frei; if (!(S.lager[n] > 0)) { alle(/eimer$/.test(n) ? 'Schöpf Nachschub mit dem Eimer.' : 'Nachschub gibt es im Laden!'); return; }
+    const [x, y, z] = frei; if (!(S.lager[n] > 0)) { alle(/eimer$/.test(n) ? 'Schöpf Nachschub mit dem Eimer.' : 'Nachschub gibt es auf dem Marktplatz!'); return; }
     if (x < 0 || z < 0 || x >= WELT || z >= WELT || y < 1 || y >= CHUNK_H - 2 || Fest.get(x, y, z) || !world.getDef(x, y, z).replaceable) return;
     if (/eimer$/.test(n)) { S.lager[n]--; world.setBlock(x, y, z, n === 'wassereimer' ? B.water : B.lava, 0); Ton.zisch(); }
     else { const m = Mobs.spawnMob(n.slice(3), x + 0.5, y + 0.05, z + 0.5); if (!m) { Hud.meldung('Mehr Tiere passen nicht auf die Insel.'); this.warten = 1; return; } S.lager[n]--; Mobs.herz(m); Ton.tier(m.type); Hud.meldung('Hallo ' + m.def.name + '!', 1800); }
@@ -480,7 +480,7 @@ const Kraft = {
   DAUER: 60,
   start(k) {
     if (S.aktiv[k] > 0) { Hud.meldung(KRAFT[k].name + (k === 'sprung' ? ' laufen schon.' : ' läuft schon.')); return; }
-    if (!(S.kraft[k] > 0)) { Hud.meldung(KRAFT[k].name + (k === 'sprung' ? ' fehlen' : ' fehlt') + ' noch. Schau im Laden vorbei!'); return; }
+    if (!(S.kraft[k] > 0)) { Hud.meldung(KRAFT[k].name + (k === 'sprung' ? ' fehlen' : ' fehlt') + ' noch. Schau auf dem Marktplatz vorbei!'); return; }
     S.kraft[k]--; S.aktiv[k] = this.DAUER; Ton.kraft(); Particles.burst(player.x, player.y + 1, player.z, 40, k === 'speed' ? [0.3, 0.7, 1] : k === 'sprung' ? [1, 0.8, 0.1] : [1, 1, 1], 3);
     if (k === 'flug') { player.vy = 5; player.y += 0.05; }
     const wie = k !== 'flug' ? '' : Input.touch ? ' Grün bringt dich hoch, Lila runter.' : ' Hoch mit Leertaste, runter mit Umschalt.';
@@ -655,7 +655,7 @@ const WAREN = [
   { id: 'hacke', name: 'Diamant-Spitzhacke', dazu: 'Baut 9 Blöcke auf einmal ab. Für immer deine!', preis: 120, block: 'spitzhacke', menge: 1, einmal: true }
 ];
 for (const w of WAREN) w.art = { speed: 'essen', sprung: 'essen', flug: 'essen', rumms: 'technik', strom: 'technik', tiere: 'tiere', hacke: 'werkzeug' }[w.id] || 'bloecke';
-// Alles, was die Werkbank zusaetzlich baut. Preise wie im Laden: 30 bis 120 Coins
+// Alles, was die Werkbank zusaetzlich baut. Preise wie auf dem Marktplatz: 30 bis 120 Coins
 const KATALOG = WAREN.slice(), PREIS5 = [30, 40, 60, 80, 120];
 {
   const K = (art, block, preis, dazu, menge = 1, o = {}) => KATALOG.push(Object.assign({ id: block, art, block, preis, dazu, menge, name: ding(block).displayName, einmal: BLEIBT.has(block) }, o));
@@ -683,7 +683,8 @@ const Laden = {
   spruch(t) { $('l-spruch').textContent = t; },
   malen(leise) {
     if (!leise) this.spruch(S.coins >= 120 ? 'Oh my George! Du bist ja reich!' : S.coins >= 30 ? 'Na, was darf es sein?' : 'Ohne Coins kein Kram. Ab zum Tresor!');
-    Hud.coins(); const h = $('l-waren'); h.innerHTML = '';
+    Hud.coins(); Begleiter.karten($('l-addons'));
+    const h = $('l-waren'); h.innerHTML = '';
     for (const w of WAREN) h.appendChild(this.karte(w, (w, k) => this.kaufen(w, k)));
   },
   karte(w, kaufen) {
@@ -707,7 +708,7 @@ const Rucksack = {
     for (const k of Object.keys(this.NAMEN)) { const b = el('button', k === this.seite ? 'an' : '', this.NAMEN[k]); b.onclick = () => { this.seite = k; Ton.klick(); this.malen(true); }; t.appendChild(b); }
     $('r-figur').classList.toggle('weg', this.seite !== 'ruestung'); if (this.seite === 'ruestung') { this.ruestung(f, l, oben); return; }
     const liste = this.seite === 'sachen' ? SPEZIAL.filter(n => S.lager[n] > 0 && !RUESTUNG[n]) : GRUPPEN[this.seite]; for (const n of liste) f.appendChild(kachel(n, this.seite === 'sachen' ? S.lager[n] : undefined));
-    const h = DINGE[S.leiste[S.platz]]; $('r-text').textContent = !liste.length ? 'Noch leer. Spezial-Sachen gibt es an der Werkbank, im Laden, in Schatztruhen und in der Höhle.' : liste.includes(S.leiste[S.platz]) && h && h.hilfe ? h.d + ': ' + h.hilfe : this.seite === 'sachen' ? 'Gekauft, gefunden oder gebastelt.' : 'Davon hast du unendlich viele.'; if (oben) f.parentElement.scrollTop = 0;
+    const h = DINGE[S.leiste[S.platz]]; $('r-text').textContent = !liste.length ? 'Noch leer. Spezial-Sachen gibt es an der Werkbank, auf dem Marktplatz, in Schatztruhen und in der Höhle.' : liste.includes(S.leiste[S.platz]) && h && h.hilfe ? h.d + ': ' + h.hilfe : this.seite === 'sachen' ? 'Gekauft, gefunden oder gebastelt.' : 'Davon hast du unendlich viele.'; if (oben) f.parentElement.scrollTop = 0;
     this.fuss(l);
   },
   // Anprobe: Figur links, eigene Ruestung rechts
@@ -734,12 +735,13 @@ const REZEPTE = [
   { aus: 'redstone_wire', n: 6, braucht: { redstone_ore: 1 } }, { aus: 'lever', n: 1, braucht: { redstone_ore: 1 }, frei: ['cobblestone'] }, { aus: 'redstone_lamp', n: 2, braucht: { redstone_ore: 1, glowstone: 1 } }, { aus: 'redstone_torch', n: 1, braucht: { redstone_ore: 1, torch: 1 } }
 ];
 const Werkbank = {
-  seite: 'waffen', NAMEN: { waffen: 'Waffen', ruestung: 'Rüstung', werkzeug: 'Werkzeug', moebel: 'Möbel', deko: 'Wohnen', essen: 'Essen & Tränke', bloecke: 'Blöcke', technik: 'Technik', tiere: 'Tiere', funde: 'Aus Funden' },
+  seite: 'waffen', NAMEN: { waffen: 'Waffen', ruestung: 'Rüstung', werkzeug: 'Werkzeug', moebel: 'Möbel', deko: 'Wohnen', essen: 'Essen & Tränke', bloecke: 'Blöcke', technik: 'Technik', tiere: 'Tiere', gratis: 'Gratis', funde: 'Aus Funden' },
   auf(n) { this.seite = n; Ui.auf('werkbank'); },
   malen(text) {
     Hud.coins(); const h = $('w-liste'), t = $('w-reiter'), links = t.scrollLeft; h.innerHTML = t.innerHTML = '';
     for (const k of Object.keys(this.NAMEN)) { const b = el('button', k === this.seite ? 'an' : '', this.NAMEN[k]); b.onclick = () => { this.seite = k; Ton.klick(); this.malen(); h.parentElement.scrollTop = 0; const v = t.children[Object.keys(this.NAMEN).indexOf(k)]; t.scrollLeft = v.offsetLeft - t.clientWidth / 2 + v.offsetWidth / 2; }; t.appendChild(b); } t.scrollLeft = links;
     $('w-text').textContent = text || (this.seite === 'funde' ? 'Aus deinen Funden aus der Höhle und vom Beet wird hier etwas Neues, ganz ohne Coins.' : this.seite === 'waffen' ? 'Mit der ersten Waffe kommen nachts und in der Höhle Monster. Rund um die Hütte bleibt es ruhig.' : this.seite === 'ruestung' ? 'Wird gleich angezogen, wenn sie besser ist. Wechseln geht im Rucksack bei „Rüstung“.' : 'Such dir etwas aus. Coins gibt es im Tresor.');
+    if (this.seite === 'gratis') { $('w-text').textContent = text || 'Das alles gibt es umsonst und unbegrenzt.'; this.gratis(h); return; }
     if (this.seite === 'funde') { this.funde(h); return; }
     for (const w of KATALOG) if (w.art === this.seite) h.appendChild(Laden.karte(w, (w, k) => this.kaufen(w, k)));
   },
@@ -747,6 +749,12 @@ const Werkbank = {
     if (!Admin.an.coins && S.coins < w.preis) { Ton.daneben(); $('w-text').textContent = `Dafür fehlen noch ${w.preis - S.coins} Coins. Der Tresor wartet!`; karte.classList.remove('wackel'); void karte.offsetWidth; karte.classList.add('wackel'); return; }
     Laden.geben(w); Ton.setzen(Blocks.byName.oak_planks); Ton.muenze(0.1); Hud.alles(); Speicher.offen = true; const n = w.block, y = $('w-liste').parentElement.scrollTop;
     this.malen(w.name + (w.kraft ? ' ist fertig! Oben links antippen.' : RUESTUNG[n] ? (S.ruestung[RUESTUNG[n].platz] === n ? ' ist fertig und angezogen!' : ' ist fertig! Anziehen geht im Rucksack.') : S.leiste.includes(n) ? ' ist fertig! Liegt in deiner Leiste.' : ' ist fertig! Liegt im Rucksack bei „Meine Sachen“.')); $('w-liste').parentElement.scrollTop = y;
+  },
+  gratis(h) {
+    for (const n of FREI) {
+      const k = el('div', 'ware', `<div class="bild"><img alt="" src="${Atlas.getIcon(n)}"></div><div class="was"><b>${ding(n).displayName}</b><span>Unbegrenzt</span></div>`), b = el('button', 'kauf', 'Nehmen');
+      b.setAttribute('aria-label', ding(n).displayName + ' nehmen'); b.onclick = () => { Hud.inHand(n); Ton.klick(); Speicher.offen = true; const y = h.parentElement.scrollTop; this.malen(ding(n).displayName + ' liegt in deiner Leiste.'); h.parentElement.scrollTop = y; }; k.appendChild(b); h.appendChild(k);
+    }
   },
   funde(h) {
     const geht = (r) => Object.keys(r.braucht).every(k => (S.lager[k] || 0) >= r.braucht[k]);
@@ -791,12 +799,14 @@ const Menue = {
     $('o-ton').onclick = () => { E.ton = !E.ton; Ton.klick(); this.malen(); }; $('o-nacht').onclick = () => { E.nacht = !E.nacht; if (!E.nacht) Sky.time = 5000; Ton.klick(); this.malen(); };
     $('o-wetter').onclick = () => { const w = ['sonne', 'regen', 'schnee']; E.wetter = w[(w.indexOf(E.wetter) + 1) % 3]; Ton.klick(); this.malen(); };
     $('o-monster').onclick = () => { E.monster = !E.monster; if (!E.monster) Monster.alleWeg(); Hud.herzen(); Ton.klick(); this.malen(); };
+    $('o-grusel').onclick = () => { E.grusel = !E.grusel; if (!E.grusel) Monster.gruselWeg(); Ton.klick(); this.malen(); };
+    if (window.CanApp && CanApp.beenden) for (const id of ['o-ende', 'btn-ende']) { $(id).classList.remove('weg'); $(id).onclick = () => { Speicher.sichern(); CanApp.beenden(); }; }
     $('o-heim').onclick = () => { Player.setzen(Insel.start()); Ui.zu(); Hud.meldung('Zurück an der Hütte.'); };
     $('o-export').onclick = () => Speicher.export(); $('o-import').onclick = () => $('o-datei').click(); $('o-datei').onchange = (e) => { if (e.target.files[0]) Speicher.import(e.target.files[0]); e.target.value = ''; };
-    $('o-neu').onclick = () => { if (performance.now() - this.sicher > 5000) { this.sicher = performance.now(); $('o-neu').textContent = 'Wirklich? Alles Gebaute verschwindet!'; $('o-neu').classList.add('heiss'); setTimeout(() => { if (Ui.offen === 'menu') this.malen(); }, 5000); return; } this.sicher = -1e9; const alt = S; Ui.zu(true); S = Object.assign(neuerStand(), { coins: alt.coins, lager: alt.lager, kraft: alt.kraft, rekord: alt.rekord, geloest: alt.geloest, fehler: alt.fehler, leiste: alt.leiste, ruestung: alt.ruestung, besiegt: alt.besiegt, echt: alt.echt, gestartet: true }); Game.aufbauen(null, true); };
+    $('o-neu').onclick = () => { if (performance.now() - this.sicher > 5000) { this.sicher = performance.now(); $('o-neu').textContent = 'Wirklich? Alles Gebaute verschwindet!'; $('o-neu').classList.add('heiss'); setTimeout(() => { if (Ui.offen === 'menu') this.malen(); }, 5000); return; } this.sicher = -1e9; const alt = S; Ui.zu(true); S = Object.assign(neuerStand(), { coins: alt.coins, lager: alt.lager, kraft: alt.kraft, rekord: alt.rekord, geloest: alt.geloest, fehler: alt.fehler, leiste: alt.leiste, ruestung: alt.ruestung, besiegt: alt.besiegt, addons: alt.addons, begleiter: alt.begleiter, echt: alt.echt, gestartet: true }); Game.aufbauen(null, true); };
     $('o-titel').onclick = () => { Speicher.sichern(); Ui.zu(true); Game.titel(); };
   },
-  malen() { $('o-ton').innerHTML = `Geräusche <b>${E.ton ? 'an' : 'aus'}</b>`; $('o-nacht').innerHTML = `Nacht <b>${E.nacht ? 'an' : 'aus'}</b>`; $('o-wetter').innerHTML = `Wetter <b>${{ sonne: 'Sonne', regen: 'Regen', schnee: 'Schnee' }[E.wetter] || 'Sonne'}</b>`; $('o-monster').innerHTML = `Monster <b>${E.monster ? 'an' : 'aus'}</b>`; $('o-neu').textContent = 'Neue Insel anfangen'; $('o-neu').classList.remove('heiss'); $('o-info').textContent = Speicher.geht ? 'Der Spielstand speichert sich von selbst.' : 'Hier kann der Browser nicht selbst speichern. Nutze „Als Datei sichern“.'; }
+  malen() { $('o-ton').innerHTML = `Geräusche <b>${E.ton ? 'an' : 'aus'}</b>`; $('o-nacht').innerHTML = `Nacht <b>${E.nacht ? 'an' : 'aus'}</b>`; $('o-wetter').innerHTML = `Wetter <b>${{ sonne: 'Sonne', regen: 'Regen', schnee: 'Schnee' }[E.wetter] || 'Sonne'}</b>`; $('o-monster').innerHTML = `Monster <b>${E.monster ? 'an' : 'aus'}</b>`; $('o-grusel').innerHTML = `Zombie, Skelett, Creeper <b>${E.grusel ? 'an' : 'aus'}</b>`; $('o-neu').textContent = 'Neue Insel anfangen'; $('o-neu').classList.remove('heiss'); $('o-info').textContent = Speicher.geht ? 'Der Spielstand speichert sich von selbst.' : 'Hier kann der Browser nicht selbst speichern. Nutze „Als Datei sichern“.'; }
 };
 
 /* ===== Himmel, Wolken, Meer ===== */
@@ -874,7 +884,7 @@ const Game = {
   // Welt erzeugen und (falls da) den Spielstand darueberlegen
   aufbauen(d, direkt) {
     this.bereit = false; this.zustand = 'laden'; this.direkt = !!direkt; $('titel').classList.add('weg'); $('hud').classList.add('weg'); $('ladebild').classList.remove('weg');
-    for (const c of world.chunks.values()) ChunkManager.disposeMesh(c); world.reset(SEED); Scheduler.clear(); Particles.n = 0; Mobs.clear(); Monster.clear(); Schuss.clear(); Rumms.clear(); player.reitet = null; player.sitzt = null; player.schlaeft = false; Hud.reiten(); Insel.bauen(SEED); Speicher.merkeOriginal(); Speicher.welt = {}; Player.setzen(Insel.start()); Sky.time = 3000;
+    for (const c of world.chunks.values()) ChunkManager.disposeMesh(c); world.reset(SEED); Scheduler.clear(); Particles.n = 0; Mobs.clear(); Monster.clear(); Schuss.clear(); Begleiter.weg(); Rumms.clear(); player.reitet = null; player.sitzt = null; player.schlaeft = false; Hud.reiten(); Insel.bauen(SEED); Speicher.merkeOriginal(); Speicher.welt = {}; Player.setzen(Insel.start()); Sky.time = 3000;
     if (d) {
       for (const k of Object.keys(Admin.an)) Admin.an[k] = false; Admin.offen = false;
       const n = neuerStand(), s = d.s; S = Object.assign(n, s, { kraft: Object.assign(n.kraft, s.kraft), aktiv: Object.assign(n.aktiv, s.aktiv), ruestung: Object.assign(n.ruestung, s.ruestung) }); Admin.zurueck(); for (const k of Object.keys(S.ruestung)) if (!RUESTUNG[S.ruestung[k]] || !(S.lager[S.ruestung[k]] > 0)) S.ruestung[k] = null; S.herz = clamp(S.herz === undefined ? 20 : S.herz | 0, 1, 20); if (!Array.isArray(S.bett) || !S.bett.every(Number.isFinite)) S.bett = null; S.leiste = (Array.isArray(s.leiste) ? s.leiste : START_LEISTE).slice(0, 9).map(x => istFrei.has(x) || istSpezial.has(x) ? x : null); while (S.leiste.length < 9) S.leiste.push(null); S.platz = clamp(S.platz | 0, 0, 8); S.coins = Math.max(0, S.coins | 0);
@@ -897,7 +907,7 @@ const Game = {
       if (ChunkManager.laden(24)) { for (const c of world.chunks.values()) c.dirty = false; this.bereit = true; if (this.direkt) { this.titel(); this.los(); Hud.meldung('Eine frische Insel. Viel Spaß beim Bauen!'); Speicher.sichern(); } else this.titel(); } $('ladebalken').style.width = (ChunkManager.fertig * 100) + '%';
     } else if (this.spielt()) {
       Player.update(dt); this.tick += dt; let n = 0; while (this.tick >= TICK_DT && n++ < 3) { this.tick -= TICK_DT; Scheduler.run((x, y, z, a) => Natur.lauf(x, y, z, a)); Mobs.tick(); Monster.tick(); }
-      if (!player.schlaeft) Interaction.update(dt); Kraft.update(dt); Mobs.update(dt); Monster.update(dt); Schuss.update(dt); Leben.update(dt); Admin.update(dt); Rumms.update(dt); Weather.update(dt); Particles.update(dt); ChunkManager.update(player.x, player.z, 5);
+      if (!player.schlaeft) Interaction.update(dt); Kraft.update(dt); Mobs.update(dt); Monster.update(dt); Schuss.update(dt); Begleiter.update(dt); Leben.update(dt); Admin.update(dt); Rumms.update(dt); Weather.update(dt); Particles.update(dt); ChunkManager.update(player.x, player.z, 5);
       const j = performance.now(); if ((Speicher.offen && j - Speicher.letzter > 2500) || j - Speicher.letzter > 15000) Speicher.sichern(); this.leistung(roh);
     }
     const p = player, cam = this.camera; let f = 70;
